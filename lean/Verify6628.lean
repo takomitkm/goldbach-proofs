@@ -33,7 +33,7 @@ private lemma coeff_ge_one (l : ℕ) (hl : Nat.Prime l) (hl7 : 7 ≤ l) :
   have hfrac : 0 ≤ (4 : ℝ) * (l : ℝ) / (((l : ℝ) - 3) * ((l : ℝ) + 1)) := div_nonneg hnum hden.le
   linarith
 
-private lemma H_le_log_four_add (a b : ℕ) :
+private lemma H_le_log_four_add (a b : ℕ) (ha_nat : 0 < a) :
     Real.log ((16 : ℝ) * ((a : ℝ) ^ 2 + (a : ℝ) * b + (b : ℝ) ^ 2)) / 2
       ≤ Real.log 4 + Real.log ((a : ℝ) + b) := by
   have ha : (0 : ℝ) ≤ a := by positivity
@@ -44,8 +44,8 @@ private lemma H_le_log_four_add (a b : ℕ) :
   have hpos4 : (0 : ℝ) < 4 := by norm_num
   have hpos16 : (0 : ℝ) < 16 := by norm_num
   have hsumpos0 : (0 : ℝ) < (a : ℝ) + b := by
-    have hnat : 0 < a + b := by omega
-    exact_mod_cast hnat
+    have : (0 : ℝ) < (a : ℝ) := by exact_mod_cast ha_nat
+    linarith
   have hquadpos : (0 : ℝ) < (a : ℝ) ^ 2 + (a : ℝ) * b + (b : ℝ) ^ 2 := by
     nlinarith [sq_nonneg ((a : ℝ) + b)]
   have hleftpos : (0 : ℝ) < (16 : ℝ) * ((a : ℝ) ^ 2 + (a : ℝ) * b + (b : ℝ) ^ 2) :=
@@ -66,16 +66,17 @@ private lemma H_le_log_four_add (a b : ℕ) :
   rw [show (4 * ((a : ℝ) + b)) ^ 2 = (4 * ((a : ℝ) + b)) * (4 * ((a : ℝ) + b)) by ring,
     Real.log_mul (mul_ne_zero (ne_of_gt hpos4) (ne_of_gt hsumpos))
       (mul_ne_zero (ne_of_gt hpos4) (ne_of_gt hsumpos))] at hlog
-  have hlog16 : Real.log (16 : ℝ) = 4 * Real.log 2 := by norm_num [Real.log_ofNat]
-  have hlog4 : Real.log (4 : ℝ) = 2 * Real.log 2 := by
-    rw [show (4 : ℝ) = 2 * 2 by norm_num, Real.log_mul (by norm_num) (by norm_num)]
+  have hlog4 : Real.log (4 : ℝ) = Real.log ((4 : ℝ) * 4) / 2 := by
+    rw [Real.log_mul (ne_of_gt hpos4) (ne_of_gt hpos4)]
     ring
-  have hlog_4_4 : Real.log ((4 : ℝ) * 4) = 4 * Real.log 2 := by
-    rw [show (4 : ℝ) * 4 = 2 * 2 * (2 * 2) by norm_num]
-    rw [Real.log_mul (by norm_num) (by norm_num),
-      Real.log_mul (by norm_num) (by norm_num)]
+  have hlog_rhs : Real.log (4 * ((a : ℝ) + b)) + Real.log (4 * ((a : ℝ) + b))
+      = Real.log (16 : ℝ) + 2 * Real.log ((a : ℝ) + b) := by
+    rw [show (4 * ((a : ℝ) + b)) = (4 : ℝ) * ((a : ℝ) + b) by ring]
+    rw [Real.log_mul (ne_of_gt hpos4) (ne_of_gt hsumpos)]
+    have h16 : (16 : ℝ) = 4 * 4 := by norm_num
+    rw [h16, Real.log_mul (ne_of_gt hpos4) (ne_of_gt hpos4)]
     ring
-  rw [hlog_4_4] at hlog
+  rw [hlog_rhs] at hlog
   rw [hlog4]
   nlinarith
 
@@ -111,7 +112,7 @@ theorem cut_c584_implies_uniform : Cut_c584c0ea → UniformFreyUpper := by
       have := mul_le_mul_of_nonneg_right hc1 hlogR_nonneg
       linarith
     calc Real.log ((16 : ℝ) * ((a : ℝ) ^ 2 + (a : ℝ) * b + (b : ℝ) ^ 2)) / 2
-        ≤ Real.log 4 + Real.log ((a : ℝ) + b) := H_le_log_four_add a b
+        ≤ Real.log 4 + Real.log ((a : ℝ) + b) := H_le_log_four_add a b ha
       _ ≤ Real.log (R : ℝ) + max K_t (Real.log 4) := by linarith [le_max_right K_t (Real.log 4)]
       _ ≤ c * Real.log (R : ℝ) + max K_t (Real.log 4) := by linarith
 
@@ -142,11 +143,9 @@ theorem equiv_771_000 : Cut_771ba4f4 ↔ Cut_000deb7c := by
     refine ⟨max x1 1, ?_⟩
     intro a b ha hb hcop h7 h8 hsum
     have h' := hx1 a b ha hb hcop h7 h8 hsum
-    rw [Nat.cast_add] at h'
     refine ⟨?_, by linarith [le_max_right x1 1]⟩
-    rw [← Nat.cast_add] at h'
-    calc Real.log ((a : ℝ) + b)
-        ≤ (15 / 8 : ℝ) * Real.log ↑((a * b * (a + b)).primeFactors.prod id) + x1 := h'
+    calc Real.log ((a : ℝ) + b) = Real.log ↑(a + b) := by rw [Nat.cast_add]
+      _ ≤ (15 / 8 : ℝ) * Real.log ↑((a * b * (a + b)).primeFactors.prod id) + x1 := h'
       _ ≤ (15 / 8 : ℝ) * Real.log ↑((a * b * (a + b)).primeFactors.prod id) + max x1 1 := by
         linarith [le_max_left x1 1]
   · intro h
@@ -171,10 +170,9 @@ theorem equiv_771_3020 : Cut_771ba4f4 ↔ Cut_3020e22b := by
     have h'' : Real.log ((a : ℝ) + b) ≤ (15 / 8 : ℝ) * Real.log (R : ℝ) + x1 := by
       simpa [hR, Nat.cast_add] using h'
     refine ⟨?_, by linarith [le_max_right x1 1]⟩
-    rw [← Nat.cast_add] at h''
     have hdivlog : Real.log (↑(a + b) / (R : ℝ) ^ (15 / 8 : ℝ))
         = Real.log ↑(a + b) - (15 / 8 : ℝ) * Real.log (R : ℝ) := by
-      rw [Real.log_div (by exact_mod_cast (show 0 < a + b by omega)) (ne_of_gt hRpowpos),
+      rw [Real.log_div (by norm_num; omega) (ne_of_gt hRpowpos),
         Real.log_rpow hRpos]
     change Real.log (↑(a + b) / (R : ℝ) ^ (15 / 8 : ℝ)) ≤ x1'
     rw [hdivlog]
@@ -193,11 +191,10 @@ theorem equiv_771_3020 : Cut_771ba4f4 ↔ Cut_3020e22b := by
     have h' := (hx1 a b ha hb hcop h7 h8 hsum).1
     have hdivlog : Real.log (↑(a + b) / (R : ℝ) ^ (15 / 8 : ℝ))
         = Real.log ↑(a + b) - (15 / 8 : ℝ) * Real.log (R : ℝ) := by
-      rw [Real.log_div (by exact_mod_cast (show 0 < a + b by omega)) (ne_of_gt hRpowpos),
+      rw [Real.log_div (by norm_num; omega) (ne_of_gt hRpowpos),
         Real.log_rpow hRpos]
     rw [hR] at hdivlog
     rw [hdivlog] at h'
-    rw [← Nat.cast_add]
     linarith
 
 theorem equiv_000_3020 : Cut_000deb7c ↔ Cut_3020e22b :=
