@@ -5,6 +5,8 @@ name: verify-6613-equiv
 
 on:
   workflow_dispatch:
+  push:
+    branches: [verify-6613-equiv]
 
 permissions:
   contents: read
