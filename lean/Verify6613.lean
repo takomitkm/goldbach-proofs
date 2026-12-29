@@ -30,7 +30,7 @@ def CutPremise : Prop :=
     (x4 * x5 * (x4 + x5)).primeFactors.prod id ^ (2 : ℕ) < x4 + x5 →
     ↑x4 + ↑x5 ≤ x2 * ↑((x4 * x5 * (x4 + x5)).primeFactors.prod id) ^ x1
 
-private lemma prod_id_eq_radical (n : ℕ) : n.primeFactors.prod id = Nat.radical n := by
+private lemma prod_id_eq_radical (n : ℕ) : n.primeFactors.prod id = UniqueFactorizationMonoid.radical n := by
   rw [Nat.radical_eq_prod_primeFactors]
   rfl
 
@@ -94,7 +94,7 @@ theorem cut_implies_weak : CutPremise → WeakAbc := by
   dsimp only
   refine ⟨B, Real.log K, hB1, ?_⟩
   intro a b ha hb hcop
-  have key : (a : ℝ) + b ≤ K * ((a * b * (a + b)).primeFactors.prod id : ℝ) ^ B := by
+  have key : (a : ℝ) + b ≤ K * (((a * b * (a + b)).primeFactors.prod id : ℕ) : ℝ) ^ B := by
     set R : ℕ := (a * b * (a + b)).primeFactors.prod id with hR
     have hR1nat : 1 ≤ R := one_le_prod_id _
     have hR1 : (1 : ℝ) ≤ (R : ℝ) := by exact_mod_cast hR1nat
@@ -153,8 +153,8 @@ theorem cut_implies_weak : CutPremise → WeakAbc := by
                 mul_le_mul_of_nonneg_right hKx2 (Real.rpow_nonneg (le_of_lt hRpos) x1)
             _ ≤ K * (R : ℝ) ^ B := mul_le_mul_of_nonneg_left hpow (le_of_lt hKpos)
   have hR1nat : 1 ≤ (a * b * (a + b)).primeFactors.prod id := one_le_prod_id _
-  have hR1 : (1 : ℝ) ≤ ((a * b * (a + b)).primeFactors.prod id : ℝ) := by exact_mod_cast hR1nat
-  have hRpos : (0 : ℝ) < ((a * b * (a + b)).primeFactors.prod id : ℝ) := by linarith
+  have hR1 : (1 : ℝ) ≤ (((a * b * (a + b)).primeFactors.prod id : ℕ) : ℝ) := by exact_mod_cast hR1nat
+  have hRpos : (0 : ℝ) < (((a * b * (a + b)).primeFactors.prod id : ℕ) : ℝ) := by linarith
   have ha' : (0 : ℝ) < (a : ℝ) := by exact_mod_cast ha
   have hb' : (0 : ℝ) < (b : ℝ) := by exact_mod_cast hb
   have hpos : (0 : ℝ) < (a : ℝ) + b := by linarith
@@ -163,7 +163,7 @@ theorem cut_implies_weak : CutPremise → WeakAbc := by
   rw [Real.log_rpow hRpos] at hlog
   linarith
 
-theorem equivalence : WeakAbc ↔ CutPremise := ⟨cut_implies_weak, weak_implies_cut⟩
+theorem equivalence : WeakAbc ↔ CutPremise := ⟨weak_implies_cut, cut_implies_weak⟩
 
 #print axioms weak_implies_cut
 #print axioms cut_implies_weak
