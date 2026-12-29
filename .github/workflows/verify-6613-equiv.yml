@@ -51,7 +51,9 @@ jobs:
 
       - name: Build helper modules for Verify6628.lean
         working-directory: lean
-        run: lake build Verify6613 Verify6628Defs
+        run: |
+          lake env lean -o .lake/build/lib/lean/Verify6613.olean Verify6613.lean
+          lake env lean -o .lake/build/lib/lean/Verify6628Defs.olean Verify6628Defs.lean
 
       - name: Check Verify6628.lean
         working-directory: lean
