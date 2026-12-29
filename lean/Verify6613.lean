@@ -119,9 +119,9 @@ theorem cut_implies_weak : CutPremise → WeakAbc := by
         have hne : a ≠ b := by
           intro hab
           have ha1 : a = 1 := by
-            have h2 : Nat.Coprime a a := by rw [hab] at hcop; exact hcop
+            have h2 : Nat.Coprime a a := by rw [← hab] at hcop; exact hcop
             simpa [Nat.Coprime] using h2
-          have hb1 : b = 1 := by rw [← hab]; exact ha1
+          have hb1 : b = 1 := hab.symm.trans ha1
           have h2n : 2 ≤ a * b * (a + b) := by rw [ha1, hb1]; norm_num
           have hR2 : 2 ≤ R := two_le_prod_id h2n
           have hR2' : (2 : ℝ) ≤ (R : ℝ) := by exact_mod_cast hR2
