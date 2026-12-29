@@ -144,7 +144,6 @@ theorem equiv_771_000 : Cut_771ba4f4 ↔ Cut_000deb7c := by
     intro a b ha hb hcop h7 h8 hsum
     have h' := hx1 a b ha hb hcop h7 h8 hsum
     refine ⟨?_, by linarith [le_max_right x1 1]⟩
-    rw [← Nat.cast_add] at h'
     calc Real.log ↑(a + b)
         ≤ (15 / 8 : ℝ) * Real.log ↑((a * b * (a + b)).primeFactors.prod id) + x1 := h'
       _ ≤ (15 / 8 : ℝ) * Real.log ↑((a * b * (a + b)).primeFactors.prod id) + max x1 1 := by
@@ -173,7 +172,7 @@ theorem equiv_771_3020 : Cut_771ba4f4 ↔ Cut_3020e22b := by
     refine ⟨?_, by linarith [le_max_right x1 1]⟩
     have hdivlog : Real.log (↑(a + b) / (R : ℝ) ^ (15 / 8 : ℝ))
         = Real.log ↑(a + b) - (15 / 8 : ℝ) * Real.log (R : ℝ) := by
-      rw [Real.log_div (by intro hzero; have hnat : a + b ≠ 0 := by omega; exact_mod_cast hnat) (ne_of_gt hRpowpos),
+      rw [Real.log_div (by norm_num) (ne_of_gt hRpowpos),
         Real.log_rpow hRpos]
     change Real.log (↑(a + b) / (R : ℝ) ^ (15 / 8 : ℝ)) ≤ x1'
     rw [hdivlog]
@@ -192,7 +191,7 @@ theorem equiv_771_3020 : Cut_771ba4f4 ↔ Cut_3020e22b := by
     have h' := (hx1 a b ha hb hcop h7 h8 hsum).1
     have hdivlog : Real.log (↑(a + b) / (R : ℝ) ^ (15 / 8 : ℝ))
         = Real.log ↑(a + b) - (15 / 8 : ℝ) * Real.log (R : ℝ) := by
-      rw [Real.log_div (by intro hzero; have hnat : a + b ≠ 0 := by omega; exact_mod_cast hnat) (ne_of_gt hRpowpos),
+      rw [Real.log_div (by norm_num) (ne_of_gt hRpowpos),
         Real.log_rpow hRpos]
     rw [hR] at hdivlog
     rw [hdivlog] at h'
